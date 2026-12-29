@@ -5,15 +5,16 @@
   const { ELEMENTS } = EK.CONFIG;
 
   const EFFECTIVENESS = {
-    [ELEMENTS.FIRE]: { [ELEMENTS.ICE]: 1.5, [ELEMENTS.FIRE]: 0.75 },
-    [ELEMENTS.ICE]: { [ELEMENTS.LIGHTNING]: 1.5, [ELEMENTS.ICE]: 0.75 },
-    [ELEMENTS.LIGHTNING]: { [ELEMENTS.FIRE]: 1.5, [ELEMENTS.LIGHTNING]: 0.75 }
+    [ELEMENTS.FIRE]: { [ELEMENTS.ICE]: 1.75, [ELEMENTS.FIRE]: 0.5 },
+    [ELEMENTS.ICE]: { [ELEMENTS.LIGHTNING]: 1.75, [ELEMENTS.ICE]: 0.5 },
+    [ELEMENTS.LIGHTNING]: { [ELEMENTS.FIRE]: 1.75, [ELEMENTS.LIGHTNING]: 0.5 }
   };
 
   class CombatSystem {
     constructor() {
       this.projectiles = [];
       this.damagePopups = [];
+      this.hitBursts = [];
       this.currentSwingId = 0;
     }
 
@@ -60,14 +61,26 @@
     }
 
     spawnDamagePopup(x, y, amount, multiplier, color) {
+      let text = `${amount}`;
+      let popColor = color;
+      if (multiplier > 1) {
+        text = `${amount} EFFECTIVE!`;
+        popColor = "#fff3b0";
+        this.hitBursts.push({ x, y: y + 16, radius: 8, maxRadius: 38, color, life: 0.28, maxLife: 0.28 });
+      } else if (multiplier < 1) {
+        text = `${amount} RESIST`;
+        popColor = "#9aa6c2";
+      }
+
       this.damagePopups.push({
         x,
         y,
-        text: multiplier > 1 ? `${amount}!` : `${amount}`,
-        color: multiplier > 1 ? "#fff3b0" : color,
+        text,
+        color: popColor,
+        isEffective: multiplier > 1,
         vy: -48,
-        life: 0.75,
-        maxLife: 0.75
+        life: 0.85,
+        maxLife: 0.85
       });
     }
 
@@ -121,7 +134,7 @@
         }
       }
 
-      // Update floating damage popups
+      // Update floating damage popups & hit bursts
       for (let i = this.damagePopups.length - 1; i >= 0; i--) {
         const pop = this.damagePopups[i];
         pop.y += pop.vy * dt;
@@ -130,10 +143,29 @@
           this.damagePopups.splice(i, 1);
         }
       }
+
+      for (let i = this.hitBursts.length - 1; i >= 0; i--) {
+        const b = this.hitBursts[i];
+        b.life -= dt;
+        if (b.life <= 0) {
+          this.hitBursts.splice(i, 1);
+        }
+      }
     }
 
     render(ctx) {
       ctx.save();
+      for (const b of this.hitBursts) {
+        const progress = 1 - b.life / b.maxLife;
+        ctx.globalAlpha = (1 - progress) * 0.85;
+        ctx.strokeStyle = b.color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.radius + (b.maxRadius - b.radius) * progress, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
       for (const p of this.projectiles) {
         ctx.shadowColor = p.color;
         ctx.shadowBlur = 10;
@@ -145,7 +177,7 @@
       for (const pop of this.damagePopups) {
         ctx.globalAlpha = Math.max(0, pop.life / pop.maxLife);
         ctx.fillStyle = pop.color;
-        ctx.font = "bold 14px 'Segoe UI', sans-serif";
+        ctx.font = pop.isEffective ? "bold 15px 'Segoe UI', sans-serif" : "bold 13px 'Segoe UI', sans-serif";
         ctx.textAlign = "center";
         ctx.fillText(pop.text, pop.x, pop.y);
       }
@@ -155,6 +187,7 @@
     clear() {
       this.projectiles.length = 0;
       this.damagePopups.length = 0;
+      this.hitBursts.length = 0;
     }
   }
 
