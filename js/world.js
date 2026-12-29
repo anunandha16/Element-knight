@@ -9,24 +9,50 @@
       this.width = CANVAS_WIDTH;
       this.height = CANVAS_HEIGHT;
       this.time = 0;
-
-      this.platforms = [
-        { x: 0, y: 476, width: CANVAS_WIDTH, height: 64, type: "ground" },
-        { x: 90, y: 364, width: 200, height: 22, type: "stone" },
-        { x: 670, y: 364, width: 200, height: 22, type: "stone" },
-        { x: 360, y: 268, width: 240, height: 24, type: "altar" },
-        { x: 140, y: 184, width: 140, height: 18, type: "stone" },
-        { x: 680, y: 184, width: 140, height: 18, type: "stone" }
-      ];
-
-      this.braziers = [
-        { x: 64, y: 476, color: "#ff6b35" },
-        { x: 896, y: 476, color: "#4cc9f0" },
-        { x: 480, y: 268, color: "#f7d046" }
-      ];
+      this.level = 1;
+      this.hazards = [];
+      this.setLevel(1);
 
       this.stars = this._createStars(48);
       this.manaMotes = this._createManaMotes(28);
+    }
+
+    setLevel(levelNum) {
+      this.level = levelNum;
+      if (levelNum === 2) {
+        this.platforms = [
+          { x: 0, y: 476, width: CANVAS_WIDTH, height: 64, type: "ground" },
+          { x: 70, y: 372, width: 170, height: 22, type: "altar" },
+          { x: 720, y: 372, width: 170, height: 22, type: "altar" },
+          { x: 330, y: 300, width: 300, height: 24, type: "altar" },
+          { x: 140, y: 204, width: 160, height: 18, type: "stone" },
+          { x: 660, y: 204, width: 160, height: 18, type: "stone" }
+        ];
+        this.braziers = [
+          { x: 48, y: 476, color: "#ff4d6d" },
+          { x: 912, y: 476, color: "#b388ff" },
+          { x: 480, y: 300, color: "#f7d046" }
+        ];
+        this.hazards = [
+          { x: 250, y: 470, width: 95, height: 10, damage: 10, color: "#ff4d6d" },
+          { x: 615, y: 470, width: 95, height: 10, damage: 10, color: "#ff4d6d" }
+        ];
+      } else {
+        this.platforms = [
+          { x: 0, y: 476, width: CANVAS_WIDTH, height: 64, type: "ground" },
+          { x: 90, y: 364, width: 200, height: 22, type: "stone" },
+          { x: 670, y: 364, width: 200, height: 22, type: "stone" },
+          { x: 360, y: 268, width: 240, height: 24, type: "altar" },
+          { x: 140, y: 184, width: 140, height: 18, type: "stone" },
+          { x: 680, y: 184, width: 140, height: 18, type: "stone" }
+        ];
+        this.braziers = [
+          { x: 64, y: 476, color: "#ff6b35" },
+          { x: 896, y: 476, color: "#4cc9f0" },
+          { x: 480, y: 268, color: "#f7d046" }
+        ];
+        this.hazards = [];
+      }
     }
 
     _createStars(count) {
@@ -80,14 +106,21 @@
       this._renderAncientPillars(ctx);
       this._renderManaMotes(ctx);
       this._renderPlatforms(ctx);
+      this._renderHazards(ctx);
       this._renderBraziers(ctx);
     }
 
     _renderSky(ctx) {
       const grad = ctx.createLinearGradient(0, 0, 0, this.height);
-      grad.addColorStop(0, "#090c1a");
-      grad.addColorStop(0.55, "#141b33");
-      grad.addColorStop(1, "#221a36");
+      if (this.level === 2) {
+        grad.addColorStop(0, "#14091a");
+        grad.addColorStop(0.55, "#28112b");
+        grad.addColorStop(1, "#38152c");
+      } else {
+        grad.addColorStop(0, "#090c1a");
+        grad.addColorStop(0.55, "#141b33");
+        grad.addColorStop(1, "#221a36");
+      }
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, this.width, this.height);
     }
@@ -212,6 +245,19 @@
           ctx.fillStyle = plat.type === "altar" ? "#d4a84f" : "#5b6d99";
           ctx.fillRect(plat.x, plat.y, plat.width, 4);
         }
+      }
+    }
+
+    _renderHazards(ctx) {
+      for (const h of this.hazards) {
+        const pulse = 0.65 + 0.35 * Math.sin(this.time * 6 + h.x);
+        ctx.save();
+        ctx.globalAlpha = pulse;
+        ctx.shadowColor = h.color;
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = h.color;
+        ctx.fillRect(h.x, h.y, h.width, h.height);
+        ctx.restore();
       }
     }
 
