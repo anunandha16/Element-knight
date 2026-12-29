@@ -11,6 +11,7 @@
       this.ctx = canvas.getContext("2d");
       this.titleBanner = titleBanner;
       this.input = new EK.InputManager(canvas);
+      this.world = new EK.World();
 
       this._rafId = null;
       this._lastTimestamp = 0;
@@ -69,6 +70,8 @@
     update(dt) {
       const state = EK.state;
 
+      this.world.update(dt);
+
       state.debug.frameCount += 1;
       state.debug.fpsTimer += dt;
       if (state.debug.fpsTimer >= 0.5) {
@@ -95,12 +98,8 @@
 
     render() {
       const ctx = this.ctx;
-      const { CANVAS_WIDTH, CANVAS_HEIGHT, BACKGROUND_COLOR, GRID_COLOR } = CONFIG;
 
-      ctx.fillStyle = BACKGROUND_COLOR;
-      ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-
-      this._renderGrid(ctx, CANVAS_WIDTH, CANVAS_HEIGHT, GRID_COLOR);
+      this.world.render(ctx);
 
       if (EK.state.screen === SCREENS.PLAYING) {
         this._renderFoundationStatus(ctx);
