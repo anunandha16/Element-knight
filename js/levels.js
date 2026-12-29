@@ -38,10 +38,9 @@
       ]
     },
     {
-      tip: "Final Wave: Cleanse the Sanctum!",
+      tip: "Final Boss: Defeat the Shadow Lord (Ice) & Storm Wraith (Lightning)!",
       spawns: [
-        { type: "frost_golem", x: 240, y: 476 - 52 },
-        { type: "frost_golem", x: 760, y: 476 - 52 },
+        { type: "shadow_lord", x: 740, y: 476 - 58 },
         { type: "storm_wraith", x: 480, y: 160 }
       ]
     }
