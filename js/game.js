@@ -19,6 +19,7 @@
         new EK.Enemy("storm_wraith", 440, 200)
       ];
       this.player = new EK.Player(140, 476 - 52);
+      this.damageFlashTimer = 0;
 
       this._rafId = null;
       this._lastTimestamp = 0;
@@ -100,19 +101,32 @@
 
       if (state.screen === SCREENS.PLAYING) {
         state.elapsedTime += dt;
+        if (this.damageFlashTimer > 0) {
+          this.damageFlashTimer = Math.max(0, this.damageFlashTimer - dt);
+        }
         this.player.update(dt, this.input, this.world.platforms);
         for (let i = this.enemies.length - 1; i >= 0; i--) {
           const enemy = this.enemies[i];
           enemy.update(dt, this.player, this.world.platforms);
           if (!enemy.dying && !enemy.dead && EK.Collision.intersects(this.player, enemy)) {
             const kbDir = this.player.x < enemy.x ? -24 : 24;
-            this.player.takeDamage(enemy.damage, kbDir);
+            if (this.player.takeDamage(enemy.damage, kbDir)) {
+              this.damageFlashTimer = 0.25;
+            }
           }
           if (enemy.dead) {
             this.enemies.splice(i, 1);
           }
         }
         this.combat.update(dt, this.player, this.enemies);
+
+        if (this.player.hp <= 0) {
+          state.screen = SCREENS.LOSE;
+        }
+      } else if (state.screen === SCREENS.LOSE) {
+        if (this.input.wasKeyPressed("KeyR") || this.input.wasKeyPressed("Enter")) {
+          this.restart();
+        }
       }
     }
 
