@@ -24,17 +24,40 @@
       this._running = false;
 
       this._loop = this._loop.bind(this);
-      this._onBannerClick = this._onBannerClick.bind(this);
-
-      if (this.titleBanner) {
-        this.titleBanner.addEventListener("click", this._onBannerClick);
-      }
+      this._bindUI();
     }
 
-    _onBannerClick() {
-      if (EK.state.screen === SCREENS.TITLE) {
-        this.startPlaying();
-      }
+    _bindUI() {
+      this.instructionsPanel = document.getElementById("instructions-panel");
+      this.pausePanel = document.getElementById("pause-panel");
+      this.endPanel = document.getElementById("end-panel");
+      this.endTitle = document.getElementById("end-title");
+      this.endStats = document.getElementById("end-stats");
+
+      const bind = (id, fn) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("click", fn);
+      };
+
+      bind("btn-play", () => this.startPlaying());
+      bind("btn-instructions", () => this._showOnlyPanel(this.instructionsPanel));
+      bind("btn-back", () => this._showOnlyPanel(this.titleBanner));
+      bind("btn-resume", () => this.togglePause());
+      bind("btn-pause-restart", () => this.restart());
+      bind("btn-pause-menu", () => this.returnToMenu());
+      bind("btn-end-restart", () => this.restart());
+      bind("btn-end-menu", () => this.returnToMenu());
+    }
+
+    _showOnlyPanel(panelToShow) {
+      [this.titleBanner, this.instructionsPanel, this.pausePanel, this.endPanel].forEach((p) => {
+        if (!p) return;
+        if (p === panelToShow) {
+          p.classList.remove("hidden");
+        } else {
+          p.classList.add("hidden");
+        }
+      });
     }
 
     start() {
@@ -54,14 +77,45 @@
 
     startPlaying() {
       EK.state.screen = SCREENS.PLAYING;
-      if (this.titleBanner) {
-        this.titleBanner.classList.add("hidden");
+      this._showOnlyPanel(null);
+    }
+
+    togglePause() {
+      if (EK.state.screen === SCREENS.PLAYING) {
+        EK.state.screen = SCREENS.PAUSED;
+        this._showOnlyPanel(this.pausePanel);
+      } else if (EK.state.screen === SCREENS.PAUSED) {
+        EK.state.screen = SCREENS.PLAYING;
+        this._showOnlyPanel(null);
       }
+    }
+
+    returnToMenu() {
+      EK.resetState();
+      this.damageFlashTimer = 0;
+      this.combat.clear();
+      this.player = new EK.Player(140, 476 - 52);
+      this.levels.startLevel(1, this);
+      EK.state.screen = SCREENS.TITLE;
+      this._showOnlyPanel(this.titleBanner);
+    }
+
+    _showEndScreen(isWin) {
+      EK.state.screen = isWin ? SCREENS.WIN : SCREENS.LOSE;
+      if (this.endTitle) {
+        this.endTitle.textContent = isWin ? "Victory!" : "Defeated";
+        this.endTitle.style.color = isWin ? "#d4a84f" : "#ff4d6d";
+      }
+      if (this.endStats) {
+        this.endStats.textContent = `Score: ${EK.state.score}  |  Time: ${EK.HUD.formatTime(EK.state.elapsedTime)}`;
+      }
+      this._showOnlyPanel(this.endPanel);
     }
 
     restart() {
       EK.resetState();
       EK.state.screen = SCREENS.PLAYING;
+      this._showOnlyPanel(null);
       this.damageFlashTimer = 0;
       this.combat.clear();
       this.player = new EK.Player(140, 476 - 52);
@@ -96,13 +150,21 @@
       }
 
       if (state.screen === SCREENS.TITLE) {
-        if (
-          this.input.wasKeyPressed("Enter") ||
-          this.input.wasKeyPressed("Space") ||
-          this.input.mouse.justClicked
-        ) {
+        const onTitle = this.titleBanner && !this.titleBanner.classList.contains("hidden");
+        if (onTitle && (this.input.wasKeyPressed("Enter") || this.input.wasKeyPressed("Space"))) {
           this.startPlaying();
         }
+        return;
+      }
+
+      if (this.input.wasKeyPressed("KeyP") || this.input.wasKeyPressed("Escape")) {
+        if (state.screen === SCREENS.PLAYING || state.screen === SCREENS.PAUSED) {
+          this.togglePause();
+          return;
+        }
+      }
+
+      if (state.screen === SCREENS.PAUSED) {
         return;
       }
 
@@ -136,14 +198,14 @@
         this.levels.update(dt, this);
 
         if (this.player.hp <= 0) {
-          state.screen = SCREENS.LOSE;
+          this._showEndScreen(false);
         } else if (this.levels.levelComplete) {
           if (this.levels.currentLevel === 1) {
             this.player.hp = Math.min(this.player.maxHp, this.player.hp + 30);
             this.combat.clear();
             this.levels.startLevel(2, this);
           } else {
-            state.screen = SCREENS.WIN;
+            this._showEndScreen(true);
           }
         }
       } else if (state.screen === SCREENS.LOSE || state.screen === SCREENS.WIN) {
@@ -166,6 +228,7 @@
 
       if (
         EK.state.screen === SCREENS.PLAYING ||
+        EK.state.screen === SCREENS.PAUSED ||
         EK.state.screen === SCREENS.LOSE ||
         EK.state.screen === SCREENS.WIN
       ) {
@@ -179,11 +242,6 @@
         if (this.damageFlashTimer > 0) {
           ctx.fillStyle = `rgba(220, 40, 40, ${(this.damageFlashTimer / 0.25) * 0.28})`;
           ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
-        }
-        if (EK.state.screen === SCREENS.LOSE) {
-          this._renderLoseScreen(ctx);
-        } else if (EK.state.screen === SCREENS.WIN) {
-          this._renderWinScreen(ctx);
         }
       }
       ctx.restore();
