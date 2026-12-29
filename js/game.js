@@ -130,8 +130,16 @@
 
         if (this.player.hp <= 0) {
           state.screen = SCREENS.LOSE;
+        } else if (this.levels.levelComplete) {
+          if (this.levels.currentLevel === 1) {
+            this.player.hp = Math.min(this.player.maxHp, this.player.hp + 30);
+            this.combat.clear();
+            this.levels.startLevel(2, this);
+          } else {
+            state.screen = SCREENS.WIN;
+          }
         }
-      } else if (state.screen === SCREENS.LOSE) {
+      } else if (state.screen === SCREENS.LOSE || state.screen === SCREENS.WIN) {
         if (this.input.wasKeyPressed("KeyR") || this.input.wasKeyPressed("Enter")) {
           this.restart();
         }
@@ -149,7 +157,11 @@
 
       this.world.render(ctx);
 
-      if (EK.state.screen === SCREENS.PLAYING || EK.state.screen === SCREENS.LOSE) {
+      if (
+        EK.state.screen === SCREENS.PLAYING ||
+        EK.state.screen === SCREENS.LOSE ||
+        EK.state.screen === SCREENS.WIN
+      ) {
         for (const enemy of this.enemies) {
           enemy.render(ctx);
         }
@@ -164,6 +176,8 @@
         }
         if (EK.state.screen === SCREENS.LOSE) {
           this._renderLoseScreen(ctx);
+        } else if (EK.state.screen === SCREENS.WIN) {
+          this._renderWinScreen(ctx);
         }
       }
       ctx.restore();
@@ -205,6 +219,34 @@
       ctx.fillStyle = "#f3efe6";
       ctx.font = "bold 11px 'Segoe UI', sans-serif";
       ctx.fillText(`HP ${this.player.hp} / ${this.player.maxHp}`, x + 8, y + 12);
+
+      ctx.fillStyle = "#d4a84f";
+      ctx.font = "bold 13px 'Segoe UI', sans-serif";
+      ctx.fillText(
+        `LVL ${this.levels.currentLevel}  |  SCORE ${EK.state.score}  |  ENEMIES ${this.enemies.length}`,
+        x,
+        y + 34
+      );
+      ctx.restore();
+    }
+
+    _renderWinScreen(ctx) {
+      ctx.save();
+      ctx.fillStyle = "rgba(9, 12, 22, 0.78)";
+      ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#d4a84f";
+      ctx.font = "bold 42px 'Segoe UI', sans-serif";
+      ctx.fillText("VICTORY!", CONFIG.CANVAS_WIDTH / 2, 230);
+
+      ctx.fillStyle = "#f3efe6";
+      ctx.font = "18px 'Segoe UI', sans-serif";
+      ctx.fillText(`Final Score: ${EK.state.score}`, CONFIG.CANVAS_WIDTH / 2, 272);
+
+      ctx.fillStyle = "#4cc9f0";
+      ctx.font = "bold 15px 'Segoe UI', sans-serif";
+      ctx.fillText("Press R or Enter to Play Again", CONFIG.CANVAS_WIDTH / 2, 316);
       ctx.restore();
     }
 
