@@ -110,30 +110,14 @@
       }
 
       this.vx = moveDir * this.speed;
-      this.x = Math.max(20, Math.min(EK.CONFIG.CANVAS_WIDTH - this.width - 20, this.x + this.vx * dt));
+      this.x += this.vx * dt;
 
       const prevBottom = this.y + this.height;
       this.vy = Math.min(this.vy + EK.CONFIG.GRAVITY * dt, EK.CONFIG.MAX_FALL_SPEED);
       this.y += this.vy * dt;
 
-      if (this.y < 16) {
-        this.y = 16;
-        if (this.vy < 0) this.vy = 0;
-      }
-
-      this.onGround = false;
-      if (this.vy >= 0) {
-        for (const plat of platforms) {
-          const overlapsX = this.x + this.width > plat.x + 2 && this.x < plat.x + plat.width - 2;
-          const crossedTop = prevBottom <= plat.y + 8 && this.y + this.height >= plat.y;
-          if (overlapsX && crossedTop) {
-            this.y = plat.y - this.height;
-            this.vy = 0;
-            this.onGround = true;
-            break;
-          }
-        }
-      }
+      EK.Collision.clampToArena(this, EK.CONFIG.CANVAS_WIDTH);
+      EK.Collision.resolvePlatformCollisions(this, prevBottom, platforms);
 
       if (this.attackTimer > 0) {
         this.attackTimer = Math.max(0, this.attackTimer - dt);
