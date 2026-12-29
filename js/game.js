@@ -146,6 +146,12 @@
     render() {
       const ctx = this.ctx;
 
+      ctx.save();
+      if (this.combat && this.combat.shakeTimer > 0) {
+        const mag = (this.combat.shakeTimer / 0.14) * 4;
+        ctx.translate((Math.random() - 0.5) * mag * 2, (Math.random() - 0.5) * mag * 2);
+      }
+
       this.world.render(ctx);
 
       if (EK.state.screen === SCREENS.PLAYING || EK.state.screen === SCREENS.LOSE) {
@@ -164,6 +170,7 @@
           this._renderLoseScreen(ctx);
         }
       }
+      ctx.restore();
     }
 
     _renderGrid(ctx, width, height, color) {
