@@ -174,8 +174,7 @@
         }
         this.player.render(ctx);
         this.combat.render(ctx);
-        EK.Weapons.renderWeaponSelector(ctx, this.player.element);
-        this._renderHealthBar(ctx);
+        EK.HUD.render(ctx, this);
         this.levels.renderTutorial(ctx);
         if (this.damageFlashTimer > 0) {
           ctx.fillStyle = `rgba(220, 40, 40, ${(this.damageFlashTimer / 0.25) * 0.28})`;
