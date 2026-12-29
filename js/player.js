@@ -44,20 +44,23 @@
       this.attackTimer = 0;
       this.attackDuration = 0.28;
       this.attackCooldown = 0;
+      this.switchFlashTimer = 0;
     }
 
     setElement(element) {
-      if (ELEMENT_PALETTES[element]) {
+      if (EK.Weapons.DATA[element] && this.element !== element) {
         this.element = element;
         EK.state.activeElement = element;
+        this.switchFlashTimer = 0.3;
       }
     }
 
     triggerAttack() {
       if (this.attackCooldown > 0) return false;
+      const weapon = EK.Weapons.DATA[this.element];
       this.animState = "attack";
       this.attackTimer = this.attackDuration;
-      this.attackCooldown = 0.34;
+      this.attackCooldown = weapon ? weapon.cooldown : 0.34;
       return true;
     }
 
@@ -66,6 +69,9 @@
 
       if (this.attackCooldown > 0) {
         this.attackCooldown = Math.max(0, this.attackCooldown - dt);
+      }
+      if (this.switchFlashTimer > 0) {
+        this.switchFlashTimer = Math.max(0, this.switchFlashTimer - dt);
       }
 
       let moveDir = 0;
@@ -81,6 +87,13 @@
         if (input.wasKeyPressed("Digit1")) this.setElement(ELEMENTS.FIRE);
         if (input.wasKeyPressed("Digit2")) this.setElement(ELEMENTS.ICE);
         if (input.wasKeyPressed("Digit3")) this.setElement(ELEMENTS.LIGHTNING);
+        if (input.wasKeyPressed("KeyQ")) this.setElement(EK.Weapons.cycleElement(this.element, -1));
+        if (input.wasKeyPressed("KeyE") || input.mouse.rightClicked) {
+          this.setElement(EK.Weapons.cycleElement(this.element, 1));
+        }
+        if (input.mouse.wheelDelta !== 0) {
+          this.setElement(EK.Weapons.cycleElement(this.element, input.mouse.wheelDelta));
+        }
 
         if (input.mouse.justClicked) {
           if (moveDir === 0) {
@@ -204,6 +217,17 @@
       // Sword & Attack Arc
       this._renderWeapon(ctx, palette, bob);
 
+      if (this.switchFlashTimer > 0) {
+        const ratio = this.switchFlashTimer / 0.3;
+        ctx.strokeStyle = palette.blade;
+        ctx.globalAlpha = ratio * 0.85;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, -26, 22 + (1 - ratio) * 18, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+
       ctx.restore();
     }
 
@@ -228,7 +252,29 @@
       ctx.shadowColor = palette.blade;
       ctx.shadowBlur = this.animState === "attack" ? 14 : 6;
       ctx.fillStyle = palette.blade;
-      ctx.fillRect(3, -2, 26, 4);
+      if (this.element === ELEMENTS.ICE) {
+        ctx.beginPath();
+        ctx.moveTo(3, -3);
+        ctx.lineTo(25, -2);
+        ctx.lineTo(32, 0);
+        ctx.lineTo(25, 2);
+        ctx.lineTo(3, 3);
+        ctx.closePath();
+        ctx.fill();
+      } else if (this.element === ELEMENTS.LIGHTNING) {
+        ctx.beginPath();
+        ctx.moveTo(3, -2);
+        ctx.lineTo(13, -4);
+        ctx.lineTo(17, 1);
+        ctx.lineTo(31, -1);
+        ctx.lineTo(22, 3);
+        ctx.lineTo(12, 0);
+        ctx.lineTo(3, 2);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.fillRect(3, -2.5, 27, 5);
+      }
       ctx.shadowBlur = 0;
 
       if (this.animState === "attack") {

@@ -105,6 +105,7 @@
 
       if (EK.state.screen === SCREENS.PLAYING) {
         this.player.render(ctx);
+        EK.Weapons.renderWeaponSelector(ctx, this.player.element);
         this._renderFoundationStatus(ctx);
       }
     }
