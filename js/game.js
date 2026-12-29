@@ -12,6 +12,8 @@
       this.titleBanner = titleBanner;
       this.input = new EK.InputManager(canvas);
       this.world = new EK.World();
+      this.combat = new EK.CombatSystem();
+      this.enemies = [];
       this.player = new EK.Player(140, 476 - 52);
 
       this._rafId = null;
@@ -95,6 +97,7 @@
       if (state.screen === SCREENS.PLAYING) {
         state.elapsedTime += dt;
         this.player.update(dt, this.input, this.world.platforms);
+        this.combat.update(dt, this.player, this.enemies);
       }
     }
 
@@ -105,6 +108,7 @@
 
       if (EK.state.screen === SCREENS.PLAYING) {
         this.player.render(ctx);
+        this.combat.render(ctx);
         EK.Weapons.renderWeaponSelector(ctx, this.player.element);
         this._renderFoundationStatus(ctx);
       }

@@ -61,6 +61,9 @@
       this.animState = "attack";
       this.attackTimer = this.attackDuration;
       this.attackCooldown = weapon ? weapon.cooldown : 0.34;
+      if (EK.game && EK.game.combat) {
+        EK.game.combat.onPlayerAttack(this);
+      }
       return true;
     }
 
