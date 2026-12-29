@@ -112,6 +112,13 @@
           this.damageFlashTimer = Math.max(0, this.damageFlashTimer - dt);
         }
         this.player.update(dt, this.input, this.world.platforms);
+        for (const hazard of this.world.hazards) {
+          if (EK.Collision.intersects(this.player, hazard)) {
+            if (this.player.takeDamage(hazard.damage, 0)) {
+              this.damageFlashTimer = 0.25;
+            }
+          }
+        }
         for (let i = this.enemies.length - 1; i >= 0; i--) {
           const enemy = this.enemies[i];
           enemy.update(dt, this.player, this.world.platforms);

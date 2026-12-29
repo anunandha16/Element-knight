@@ -62,6 +62,9 @@
       this.levelComplete = false;
       this.waves = levelNum === 2 ? LEVEL_2_WAVES : LEVEL_1_WAVES;
       EK.state.currentLevel = levelNum;
+      if (game && game.world) {
+        game.world.setLevel(levelNum);
+      }
       this.spawnCurrentWave(game);
     }
 
