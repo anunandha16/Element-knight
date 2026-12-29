@@ -61,6 +61,19 @@
       }
     }
 
+    restart() {
+      EK.resetState();
+      EK.state.screen = SCREENS.PLAYING;
+      this.damageFlashTimer = 0;
+      this.combat.clear();
+      this.player = new EK.Player(140, 476 - 52);
+      this.enemies = [
+        new EK.Enemy("ember_imp", 540, 476 - 38),
+        new EK.Enemy("frost_golem", 760, 476 - 52),
+        new EK.Enemy("storm_wraith", 440, 200)
+      ];
+    }
+
     _loop(timestamp) {
       if (!this._running) return;
 
@@ -135,14 +148,21 @@
 
       this.world.render(ctx);
 
-      if (EK.state.screen === SCREENS.PLAYING) {
+      if (EK.state.screen === SCREENS.PLAYING || EK.state.screen === SCREENS.LOSE) {
         for (const enemy of this.enemies) {
           enemy.render(ctx);
         }
         this.player.render(ctx);
         this.combat.render(ctx);
         EK.Weapons.renderWeaponSelector(ctx, this.player.element);
-        this._renderFoundationStatus(ctx);
+        this._renderHealthBar(ctx);
+        if (this.damageFlashTimer > 0) {
+          ctx.fillStyle = `rgba(220, 40, 40, ${(this.damageFlashTimer / 0.25) * 0.28})`;
+          ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
+        }
+        if (EK.state.screen === SCREENS.LOSE) {
+          this._renderLoseScreen(ctx);
+        }
       }
     }
 
@@ -162,20 +182,46 @@
       ctx.stroke();
     }
 
-    _renderFoundationStatus(ctx) {
-      const state = EK.state;
-      ctx.save();
-      ctx.fillStyle = "#d4a84f";
-      ctx.font = "bold 18px 'Segoe UI', sans-serif";
-      ctx.fillText("F0450 : Element Knight — Engine Active", 24, 38);
+    _renderHealthBar(ctx) {
+      const x = 24;
+      const y = 20;
+      const w = 210;
+      const h = 16;
+      const ratio = Math.max(0, this.player.hp / this.player.maxHp);
 
-      ctx.fillStyle = "#9aa6c2";
-      ctx.font = "14px 'Segoe UI', sans-serif";
-      ctx.fillText(
-        `FPS: ${state.debug.fps}  |  Time: ${state.elapsedTime.toFixed(1)}s  |  Mouse: (${Math.round(this.input.mouse.x)}, ${Math.round(this.input.mouse.y)})`,
-        24,
-        64
-      );
+      ctx.save();
+      ctx.fillStyle = "rgba(13, 18, 32, 0.85)";
+      ctx.fillRect(x - 2, y - 2, w + 4, h + 4);
+      ctx.strokeStyle = "#d4a84f";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x - 2, y - 2, w + 4, h + 4);
+
+      ctx.fillStyle = ratio > 0.35 ? "#e63946" : "#ff4d6d";
+      ctx.fillRect(x, y, w * ratio, h);
+
+      ctx.fillStyle = "#f3efe6";
+      ctx.font = "bold 11px 'Segoe UI', sans-serif";
+      ctx.fillText(`HP ${this.player.hp} / ${this.player.maxHp}`, x + 8, y + 12);
+      ctx.restore();
+    }
+
+    _renderLoseScreen(ctx) {
+      ctx.save();
+      ctx.fillStyle = "rgba(9, 12, 22, 0.78)";
+      ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#ff4d6d";
+      ctx.font = "bold 42px 'Segoe UI', sans-serif";
+      ctx.fillText("DEFEATED", CONFIG.CANVAS_WIDTH / 2, 230);
+
+      ctx.fillStyle = "#f3efe6";
+      ctx.font = "18px 'Segoe UI', sans-serif";
+      ctx.fillText(`Score: ${EK.state.score}`, CONFIG.CANVAS_WIDTH / 2, 272);
+
+      ctx.fillStyle = "#d4a84f";
+      ctx.font = "bold 15px 'Segoe UI', sans-serif";
+      ctx.fillText("Press R or Enter to Restart", CONFIG.CANVAS_WIDTH / 2, 316);
       ctx.restore();
     }
   }
