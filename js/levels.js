@@ -21,6 +21,32 @@
     }
   ];
 
+  const LEVEL_2_WAVES = [
+    {
+      tip: "Level 2: The Shadow Sanctum — Defeat the elemental guardians!",
+      spawns: [
+        { type: "ember_imp", x: 520, y: 476 - 38 },
+        { type: "storm_wraith", x: 740, y: 200 }
+      ]
+    },
+    {
+      tip: "Level 2 Wave 2: Watch your HP and counter each element!",
+      spawns: [
+        { type: "frost_golem", x: 380, y: 476 - 52 },
+        { type: "ember_imp", x: 780, y: 476 - 38 },
+        { type: "storm_wraith", x: 500, y: 170 }
+      ]
+    },
+    {
+      tip: "Final Wave: Cleanse the Sanctum!",
+      spawns: [
+        { type: "frost_golem", x: 240, y: 476 - 52 },
+        { type: "frost_golem", x: 760, y: 476 - 52 },
+        { type: "storm_wraith", x: 480, y: 160 }
+      ]
+    }
+  ];
+
   class LevelManager {
     constructor() {
       this.currentLevel = 1;
@@ -34,7 +60,7 @@
       this.currentLevel = levelNum;
       this.waveIndex = 0;
       this.levelComplete = false;
-      this.waves = LEVEL_1_WAVES;
+      this.waves = levelNum === 2 ? LEVEL_2_WAVES : LEVEL_1_WAVES;
       EK.state.currentLevel = levelNum;
       this.spawnCurrentWave(game);
     }
