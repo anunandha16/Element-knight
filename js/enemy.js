@@ -43,6 +43,19 @@
       color: "#f7d046",
       accent: "#b388ff",
       flying: true
+    },
+    shadow_lord: {
+      name: "Shadow Lord",
+      element: ELEMENTS.ICE,
+      width: 46,
+      height: 58,
+      maxHp: 160,
+      speed: 95,
+      damage: 20,
+      score: 350,
+      color: "#b388ff",
+      accent: "#ff4d6d",
+      flying: false
     }
   };
 
@@ -174,11 +187,15 @@
       ctx.translate(cx, cy);
       ctx.scale(this.facing, 1);
 
-      if (this.typeKey === "frost_golem") {
+      if (this.typeKey === "frost_golem" || this.typeKey === "shadow_lord") {
         ctx.fillStyle = fill;
         ctx.fillRect(-this.width / 2, -this.height / 2, this.width, this.height);
         ctx.fillStyle = this.accent;
         ctx.fillRect(-10, -this.height / 2 + 8, 20, 8);
+        if (this.typeKey === "shadow_lord") {
+          ctx.fillStyle = "#d4a84f";
+          ctx.fillRect(-14, -this.height / 2 - 6, 28, 6);
+        }
       } else if (this.typeKey === "storm_wraith") {
         ctx.fillStyle = fill;
         ctx.beginPath();
