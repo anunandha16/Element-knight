@@ -12,7 +12,9 @@
         x: 0,
         y: 0,
         isDown: false,
-        justClicked: false
+        justClicked: false,
+        rightClicked: false,
+        wheelDelta: 0
       };
 
       this._onKeyDown = this._onKeyDown.bind(this);
@@ -20,6 +22,8 @@
       this._onMouseMove = this._onMouseMove.bind(this);
       this._onMouseDown = this._onMouseDown.bind(this);
       this._onMouseUp = this._onMouseUp.bind(this);
+      this._onWheel = this._onWheel.bind(this);
+      this._onContextMenu = this._onContextMenu.bind(this);
       this._onBlur = this._onBlur.bind(this);
 
       window.addEventListener("keydown", this._onKeyDown);
@@ -27,6 +31,8 @@
       window.addEventListener("blur", this._onBlur);
       canvas.addEventListener("mousemove", this._onMouseMove);
       canvas.addEventListener("mousedown", this._onMouseDown);
+      canvas.addEventListener("wheel", this._onWheel, { passive: false });
+      canvas.addEventListener("contextmenu", this._onContextMenu);
       window.addEventListener("mouseup", this._onMouseUp);
     }
 
@@ -54,11 +60,24 @@
     }
 
     _onMouseDown(event) {
+      this._onMouseMove(event);
       if (event.button === 0) {
-        this._onMouseMove(event);
         this.mouse.isDown = true;
         this.mouse.justClicked = true;
+      } else if (event.button === 2) {
+        this.mouse.rightClicked = true;
       }
+    }
+
+    _onWheel(event) {
+      event.preventDefault();
+      if (event.deltaY !== 0) {
+        this.mouse.wheelDelta = event.deltaY > 0 ? 1 : -1;
+      }
+    }
+
+    _onContextMenu(event) {
+      event.preventDefault();
     }
 
     _onMouseUp(event) {
@@ -85,6 +104,8 @@
     endFrame() {
       this.justPressed.clear();
       this.mouse.justClicked = false;
+      this.mouse.rightClicked = false;
+      this.mouse.wheelDelta = 0;
     }
 
     destroy() {
@@ -93,6 +114,8 @@
       window.removeEventListener("blur", this._onBlur);
       this.canvas.removeEventListener("mousemove", this._onMouseMove);
       this.canvas.removeEventListener("mousedown", this._onMouseDown);
+      this.canvas.removeEventListener("wheel", this._onWheel);
+      this.canvas.removeEventListener("contextmenu", this._onContextMenu);
       window.removeEventListener("mouseup", this._onMouseUp);
     }
   }
