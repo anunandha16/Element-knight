@@ -206,15 +206,21 @@
 
       ctx.restore();
 
-      // Health bar
-      if (!this.dying && this.hp < this.maxHp) {
+      // Health bar & elemental indicator
+      if (!this.dying) {
         const barW = this.width;
         const barH = 4;
-        const ratio = Math.max(0, this.hp / this.maxHp);
-        ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
-        ctx.fillRect(this.x, this.y - 9, barW, barH);
+        if (this.hp < this.maxHp) {
+          const ratio = Math.max(0, this.hp / this.maxHp);
+          ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
+          ctx.fillRect(this.x, this.y - 9, barW, barH);
+          ctx.fillStyle = this.color;
+          ctx.fillRect(this.x, this.y - 9, barW * ratio, barH);
+        }
         ctx.fillStyle = this.color;
-        ctx.fillRect(this.x, this.y - 9, barW * ratio, barH);
+        ctx.beginPath();
+        ctx.arc(this.x + this.width / 2, this.y - 16, 4, 0, Math.PI * 2);
+        ctx.fill();
       }
     }
   }
