@@ -13,13 +13,11 @@
       this.input = new EK.InputManager(canvas);
       this.world = new EK.World();
       this.combat = new EK.CombatSystem();
-      this.enemies = [
-        new EK.Enemy("ember_imp", 540, 476 - 38),
-        new EK.Enemy("frost_golem", 760, 476 - 52),
-        new EK.Enemy("storm_wraith", 440, 200)
-      ];
+      this.levels = new EK.LevelManager();
+      this.enemies = [];
       this.player = new EK.Player(140, 476 - 52);
       this.damageFlashTimer = 0;
+      this.levels.startLevel(1, this);
 
       this._rafId = null;
       this._lastTimestamp = 0;
@@ -67,11 +65,7 @@
       this.damageFlashTimer = 0;
       this.combat.clear();
       this.player = new EK.Player(140, 476 - 52);
-      this.enemies = [
-        new EK.Enemy("ember_imp", 540, 476 - 38),
-        new EK.Enemy("frost_golem", 760, 476 - 52),
-        new EK.Enemy("storm_wraith", 440, 200)
-      ];
+      this.levels.startLevel(1, this);
     }
 
     _loop(timestamp) {
@@ -132,6 +126,7 @@
           }
         }
         this.combat.update(dt, this.player, this.enemies);
+        this.levels.update(dt, this);
 
         if (this.player.hp <= 0) {
           state.screen = SCREENS.LOSE;
@@ -162,6 +157,7 @@
         this.combat.render(ctx);
         EK.Weapons.renderWeaponSelector(ctx, this.player.element);
         this._renderHealthBar(ctx);
+        this.levels.renderTutorial(ctx);
         if (this.damageFlashTimer > 0) {
           ctx.fillStyle = `rgba(220, 40, 40, ${(this.damageFlashTimer / 0.25) * 0.28})`;
           ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
