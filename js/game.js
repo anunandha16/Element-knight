@@ -13,7 +13,11 @@
       this.input = new EK.InputManager(canvas);
       this.world = new EK.World();
       this.combat = new EK.CombatSystem();
-      this.enemies = [];
+      this.enemies = [
+        new EK.Enemy("ember_imp", 540, 476 - 38),
+        new EK.Enemy("frost_golem", 760, 476 - 52),
+        new EK.Enemy("storm_wraith", 440, 200)
+      ];
       this.player = new EK.Player(140, 476 - 52);
 
       this._rafId = null;
@@ -97,6 +101,17 @@
       if (state.screen === SCREENS.PLAYING) {
         state.elapsedTime += dt;
         this.player.update(dt, this.input, this.world.platforms);
+        for (let i = this.enemies.length - 1; i >= 0; i--) {
+          const enemy = this.enemies[i];
+          enemy.update(dt, this.player, this.world.platforms);
+          if (!enemy.dying && !enemy.dead && EK.Collision.intersects(this.player, enemy)) {
+            const kbDir = this.player.x < enemy.x ? -24 : 24;
+            this.player.takeDamage(enemy.damage, kbDir);
+          }
+          if (enemy.dead) {
+            this.enemies.splice(i, 1);
+          }
+        }
         this.combat.update(dt, this.player, this.enemies);
       }
     }
@@ -107,6 +122,9 @@
       this.world.render(ctx);
 
       if (EK.state.screen === SCREENS.PLAYING) {
+        for (const enemy of this.enemies) {
+          enemy.render(ctx);
+        }
         this.player.render(ctx);
         this.combat.render(ctx);
         EK.Weapons.renderWeaponSelector(ctx, this.player.element);

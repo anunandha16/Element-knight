@@ -45,6 +45,18 @@
       this.attackDuration = 0.28;
       this.attackCooldown = 0;
       this.switchFlashTimer = 0;
+      this.maxHp = 100;
+      this.hp = 100;
+      this.invulnTimer = 0;
+    }
+
+    takeDamage(amount, knockbackX = 0) {
+      if (this.invulnTimer > 0 || this.hp <= 0) return false;
+      this.hp = Math.max(0, this.hp - amount);
+      this.invulnTimer = 0.9;
+      this.vy = -220;
+      this.x = Math.max(20, Math.min(EK.CONFIG.CANVAS_WIDTH - this.width - 20, this.x + knockbackX));
+      return true;
     }
 
     setElement(element) {
@@ -75,6 +87,9 @@
       }
       if (this.switchFlashTimer > 0) {
         this.switchFlashTimer = Math.max(0, this.switchFlashTimer - dt);
+      }
+      if (this.invulnTimer > 0) {
+        this.invulnTimer = Math.max(0, this.invulnTimer - dt);
       }
 
       let moveDir = 0;
@@ -160,6 +175,9 @@
       const stride = this.animState === "walk" ? Math.sin(this.animTime * 12) * 7 : 0;
 
       ctx.save();
+      if (this.invulnTimer > 0 && Math.floor(this.invulnTimer * 16) % 2 === 0) {
+        ctx.globalAlpha = 0.45;
+      }
       ctx.translate(cx, bottomY);
       ctx.scale(this.facing, 1);
 
