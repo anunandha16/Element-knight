@@ -33,9 +33,10 @@
       this.height = 52;
       this.vx = 0;
       this.vy = 0;
-      this.speed = 240;
+      this.speed = 260;
       this.facing = 1;
       this.onGround = true;
+      this.coyoteTimer = 0;
 
       this.element = ELEMENTS.FIRE;
       this.animState = "idle";
@@ -60,7 +61,7 @@
       return true;
     }
 
-    update(dt, input) {
+    update(dt, input, platforms = []) {
       this.animTime += dt;
 
       if (this.attackCooldown > 0) {
@@ -68,15 +69,26 @@
       }
 
       let moveDir = 0;
+      let jumpPressed = false;
       if (input) {
         if (input.isKeyDown("KeyA") || input.isKeyDown("ArrowLeft")) moveDir -= 1;
         if (input.isKeyDown("KeyD") || input.isKeyDown("ArrowRight")) moveDir += 1;
+        jumpPressed =
+          input.wasKeyPressed("KeyW") ||
+          input.wasKeyPressed("ArrowUp") ||
+          input.wasKeyPressed("Space");
 
         if (input.wasKeyPressed("Digit1")) this.setElement(ELEMENTS.FIRE);
         if (input.wasKeyPressed("Digit2")) this.setElement(ELEMENTS.ICE);
         if (input.wasKeyPressed("Digit3")) this.setElement(ELEMENTS.LIGHTNING);
 
-        if (input.wasKeyPressed("KeyJ") || input.mouse.justClicked) {
+        if (input.mouse.justClicked) {
+          if (moveDir === 0) {
+            const centerX = this.x + this.width / 2;
+            this.facing = input.mouse.x >= centerX ? 1 : -1;
+          }
+          this.triggerAttack();
+        } else if (input.wasKeyPressed("KeyJ")) {
           this.triggerAttack();
         }
       }
@@ -85,8 +97,43 @@
         this.facing = moveDir;
       }
 
+      if (this.onGround) {
+        this.coyoteTimer = 0.08;
+      } else {
+        this.coyoteTimer = Math.max(0, this.coyoteTimer - dt);
+      }
+
+      if (jumpPressed && this.coyoteTimer > 0) {
+        this.vy = EK.CONFIG.JUMP_FORCE;
+        this.onGround = false;
+        this.coyoteTimer = 0;
+      }
+
       this.vx = moveDir * this.speed;
-      this.x = Math.max(24, Math.min(EK.CONFIG.CANVAS_WIDTH - this.width - 24, this.x + this.vx * dt));
+      this.x = Math.max(20, Math.min(EK.CONFIG.CANVAS_WIDTH - this.width - 20, this.x + this.vx * dt));
+
+      const prevBottom = this.y + this.height;
+      this.vy = Math.min(this.vy + EK.CONFIG.GRAVITY * dt, EK.CONFIG.MAX_FALL_SPEED);
+      this.y += this.vy * dt;
+
+      if (this.y < 16) {
+        this.y = 16;
+        if (this.vy < 0) this.vy = 0;
+      }
+
+      this.onGround = false;
+      if (this.vy >= 0) {
+        for (const plat of platforms) {
+          const overlapsX = this.x + this.width > plat.x + 2 && this.x < plat.x + plat.width - 2;
+          const crossedTop = prevBottom <= plat.y + 8 && this.y + this.height >= plat.y;
+          if (overlapsX && crossedTop) {
+            this.y = plat.y - this.height;
+            this.vy = 0;
+            this.onGround = true;
+            break;
+          }
+        }
+      }
 
       if (this.attackTimer > 0) {
         this.attackTimer = Math.max(0, this.attackTimer - dt);

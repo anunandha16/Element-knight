@@ -94,7 +94,7 @@
 
       if (state.screen === SCREENS.PLAYING) {
         state.elapsedTime += dt;
-        this.player.update(dt, this.input);
+        this.player.update(dt, this.input, this.world.platforms);
       }
     }
 
