@@ -113,7 +113,7 @@
         }
         this.player.update(dt, this.input, this.world.platforms);
         for (const hazard of this.world.hazards) {
-          if (EK.Collision.intersects(this.player, hazard)) {
+          if (hazard.state === "active" && EK.Collision.intersects(this.player, hazard)) {
             if (this.player.takeDamage(hazard.damage, 0)) {
               this.damageFlashTimer = 0.25;
             }
