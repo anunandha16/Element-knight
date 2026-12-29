@@ -14,7 +14,44 @@
         <p class="eyebrow">F0450</p>
         <h1>Element Knight</h1>
         <p class="subtitle">Master Fire, Ice, and Lightning to cleanse the realm.</p>
-        <p class="prompt">Press <kbd>Enter</kbd> or <kbd>Space</kbd> or Click to Begin</p>
+        <div class="btn-row">
+          <button id="btn-play" class="btn btn-primary" type="button">Play Game</button>
+          <button id="btn-instructions" class="btn" type="button">Instructions</button>
+        </div>
+      </div>
+
+      <div id="instructions-panel" class="overlay-panel hidden">
+        <h2>How to Play</h2>
+        <div class="instructions-grid">
+          <p><strong>Move:</strong> <kbd>A</kbd> / <kbd>D</kbd> or Arrow Keys</p>
+          <p><strong>Jump:</strong> <kbd>Space</kbd> / <kbd>W</kbd> / <kbd>↑</kbd></p>
+          <p><strong>Attack:</strong> <kbd>J</kbd> or Left-Click</p>
+          <p><strong>Switch Element:</strong> <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>, <kbd>Q</kbd>/<kbd>E</kbd>, Wheel, or Right-Click</p>
+          <p><strong>Pause:</strong> <kbd>P</kbd> or <kbd>Esc</kbd></p>
+          <p><strong>Elemental Triangle:</strong> Fire &gt; Ice &gt; Lightning &gt; Fire (1.75x DMG)</p>
+        </div>
+        <div class="btn-row">
+          <button id="btn-back" class="btn btn-primary" type="button">Back to Menu</button>
+        </div>
+      </div>
+
+      <div id="pause-panel" class="overlay-panel hidden">
+        <h2>Paused</h2>
+        <p class="subtitle">Take a breath, Knight.</p>
+        <div class="btn-row">
+          <button id="btn-resume" class="btn btn-primary" type="button">Resume</button>
+          <button id="btn-pause-restart" class="btn" type="button">Restart</button>
+          <button id="btn-pause-menu" class="btn" type="button">Main Menu</button>
+        </div>
+      </div>
+
+      <div id="end-panel" class="overlay-panel hidden">
+        <h2 id="end-title">Victory!</h2>
+        <p id="end-stats" class="subtitle">Score: 0 | Time: 00:00</p>
+        <div class="btn-row">
+          <button id="btn-end-restart" class="btn btn-primary" type="button">Play Again</button>
+          <button id="btn-end-menu" class="btn" type="button">Main Menu</button>
+        </div>
       </div>
     </div>
   </div>

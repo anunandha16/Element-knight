@@ -117,3 +117,55 @@ kbd {
   border-radius: 4px;
   font-weight: 700;
 }
+
+h2 {
+  font-size: 1.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--border-gold);
+  margin-bottom: 12px;
+}
+
+.instructions-grid {
+  text-align: left;
+  display: grid;
+  gap: 8px;
+  margin-bottom: 20px;
+  font-size: 0.92rem;
+  color: var(--text-primary);
+}
+
+.btn-row {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.btn {
+  padding: 10px 20px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text-primary);
+  background: rgba(36, 45, 74, 0.9);
+  border: 1px solid rgba(212, 168, 79, 0.5);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+  background: rgba(52, 64, 102, 0.95);
+}
+
+.btn-primary {
+  color: var(--bg-deep);
+  background: var(--border-gold);
+  border-color: var(--border-gold);
+}
+
+.btn-primary:hover {
+  background: #e5bb63;
+}
