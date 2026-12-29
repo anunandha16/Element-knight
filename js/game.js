@@ -12,6 +12,7 @@
       this.titleBanner = titleBanner;
       this.input = new EK.InputManager(canvas);
       this.world = new EK.World();
+      this.player = new EK.Player(140, 476 - 52);
 
       this._rafId = null;
       this._lastTimestamp = 0;
@@ -93,6 +94,7 @@
 
       if (state.screen === SCREENS.PLAYING) {
         state.elapsedTime += dt;
+        this.player.update(dt, this.input);
       }
     }
 
@@ -102,6 +104,7 @@
       this.world.render(ctx);
 
       if (EK.state.screen === SCREENS.PLAYING) {
+        this.player.render(ctx);
         this._renderFoundationStatus(ctx);
       }
     }
