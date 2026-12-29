@@ -1,0 +1,216 @@
+(function (global) {
+  "use strict";
+
+  const EK = (global.ElementKnight = global.ElementKnight || {});
+  const { ELEMENTS } = EK.CONFIG;
+
+  const ELEMENT_PALETTES = {
+    [ELEMENTS.FIRE]: {
+      blade: "#ff6b35",
+      glow: "rgba(255, 107, 53, 0.55)",
+      visor: "#ff9f1c",
+      cloak: "#8f2424"
+    },
+    [ELEMENTS.ICE]: {
+      blade: "#4cc9f0",
+      glow: "rgba(76, 201, 240, 0.55)",
+      visor: "#90e0ef",
+      cloak: "#1d4e89"
+    },
+    [ELEMENTS.LIGHTNING]: {
+      blade: "#f7d046",
+      glow: "rgba(247, 208, 70, 0.6)",
+      visor: "#fff3b0",
+      cloak: "#4a3267"
+    }
+  };
+
+  class Player {
+    constructor(x, y) {
+      this.x = x;
+      this.y = y;
+      this.width = 36;
+      this.height = 52;
+      this.vx = 0;
+      this.vy = 0;
+      this.speed = 240;
+      this.facing = 1;
+      this.onGround = true;
+
+      this.element = ELEMENTS.FIRE;
+      this.animState = "idle";
+      this.animTime = 0;
+      this.attackTimer = 0;
+      this.attackDuration = 0.28;
+      this.attackCooldown = 0;
+    }
+
+    setElement(element) {
+      if (ELEMENT_PALETTES[element]) {
+        this.element = element;
+        EK.state.activeElement = element;
+      }
+    }
+
+    triggerAttack() {
+      if (this.attackCooldown > 0) return false;
+      this.animState = "attack";
+      this.attackTimer = this.attackDuration;
+      this.attackCooldown = 0.34;
+      return true;
+    }
+
+    update(dt, input) {
+      this.animTime += dt;
+
+      if (this.attackCooldown > 0) {
+        this.attackCooldown = Math.max(0, this.attackCooldown - dt);
+      }
+
+      let moveDir = 0;
+      if (input) {
+        if (input.isKeyDown("KeyA") || input.isKeyDown("ArrowLeft")) moveDir -= 1;
+        if (input.isKeyDown("KeyD") || input.isKeyDown("ArrowRight")) moveDir += 1;
+
+        if (input.wasKeyPressed("Digit1")) this.setElement(ELEMENTS.FIRE);
+        if (input.wasKeyPressed("Digit2")) this.setElement(ELEMENTS.ICE);
+        if (input.wasKeyPressed("Digit3")) this.setElement(ELEMENTS.LIGHTNING);
+
+        if (input.wasKeyPressed("KeyJ") || input.mouse.justClicked) {
+          this.triggerAttack();
+        }
+      }
+
+      if (moveDir !== 0) {
+        this.facing = moveDir;
+      }
+
+      this.vx = moveDir * this.speed;
+      this.x = Math.max(24, Math.min(EK.CONFIG.CANVAS_WIDTH - this.width - 24, this.x + this.vx * dt));
+
+      if (this.attackTimer > 0) {
+        this.attackTimer = Math.max(0, this.attackTimer - dt);
+        this.animState = "attack";
+      } else if (Math.abs(this.vx) > 5) {
+        this.animState = "walk";
+      } else {
+        this.animState = "idle";
+      }
+    }
+
+    render(ctx) {
+      const palette = ELEMENT_PALETTES[this.element] || ELEMENT_PALETTES[ELEMENTS.FIRE];
+      const cx = this.x + this.width / 2;
+      const bottomY = this.y + this.height;
+
+      const bob =
+        this.animState === "idle"
+          ? Math.sin(this.animTime * 4) * 2
+          : this.animState === "walk"
+            ? Math.abs(Math.sin(this.animTime * 12)) * -3.5
+            : 0;
+
+      const stride = this.animState === "walk" ? Math.sin(this.animTime * 12) * 7 : 0;
+
+      ctx.save();
+      ctx.translate(cx, bottomY);
+      ctx.scale(this.facing, 1);
+
+      // Ground shadow
+      ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 16, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Flowing cloak
+      const cloakSway =
+        this.animState === "walk"
+          ? Math.sin(this.animTime * 10) * 4 - 4
+          : Math.sin(this.animTime * 3) * 2;
+      ctx.fillStyle = palette.cloak;
+      ctx.beginPath();
+      ctx.moveTo(-6, -38 + bob);
+      ctx.lineTo(-18 + cloakSway, -8);
+      ctx.lineTo(-4, -10);
+      ctx.closePath();
+      ctx.fill();
+
+      // Legs / Boots
+      ctx.fillStyle = "#3a4563";
+      ctx.fillRect(-9 + stride * 0.6, -15, 7, 15);
+      ctx.fillRect(2 - stride * 0.6, -15, 7, 15);
+      ctx.fillStyle = "#22293d";
+      ctx.fillRect(-10 + stride * 0.6, -5, 9, 5);
+      ctx.fillRect(1 - stride * 0.6, -5, 9, 5);
+
+      // Armored torso
+      ctx.fillStyle = "#7a89ad";
+      ctx.fillRect(-11, -37 + bob, 22, 23);
+      ctx.fillStyle = "#d4a84f";
+      ctx.fillRect(-11, -20 + bob, 22, 3);
+
+      // Pauldrons
+      ctx.fillStyle = "#9aa8cc";
+      ctx.fillRect(-14, -38 + bob, 8, 8);
+      ctx.fillRect(6, -38 + bob, 8, 8);
+
+      // Helmet & Plume
+      ctx.fillStyle = palette.blade;
+      ctx.beginPath();
+      ctx.moveTo(-4, -52 + bob);
+      ctx.quadraticCurveTo(-14, -56 + bob, -15, -45 + bob);
+      ctx.lineTo(-4, -47 + bob);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#8d9cc2";
+      ctx.fillRect(-10, -52 + bob, 20, 16);
+      ctx.fillStyle = "#192033";
+      ctx.fillRect(-2, -46 + bob, 11, 4);
+      ctx.fillStyle = palette.visor;
+      ctx.fillRect(0, -45 + bob, 8, 2);
+
+      // Sword & Attack Arc
+      this._renderWeapon(ctx, palette, bob);
+
+      ctx.restore();
+    }
+
+    _renderWeapon(ctx, palette, bob) {
+      ctx.save();
+      let angle = -0.35;
+      if (this.animState === "attack") {
+        const progress = 1 - this.attackTimer / this.attackDuration;
+        angle = -1.4 + progress * 2.5;
+      } else if (this.animState === "walk") {
+        angle = -0.35 + Math.sin(this.animTime * 12) * 0.12;
+      }
+
+      ctx.translate(10, -28 + bob);
+      ctx.rotate(angle);
+
+      // Crossguard
+      ctx.fillStyle = "#d4a84f";
+      ctx.fillRect(-2, -5, 5, 10);
+
+      // Glowing elemental blade
+      ctx.shadowColor = palette.blade;
+      ctx.shadowBlur = this.animState === "attack" ? 14 : 6;
+      ctx.fillStyle = palette.blade;
+      ctx.fillRect(3, -2, 26, 4);
+      ctx.shadowBlur = 0;
+
+      if (this.animState === "attack") {
+        ctx.strokeStyle = palette.glow;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(0, 0, 28, -0.7, 0.5);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+  }
+
+  EK.Player = Player;
+})(window);
