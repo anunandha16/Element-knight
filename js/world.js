@@ -34,8 +34,8 @@
           { x: 480, y: 300, color: "#f7d046" }
         ];
         this.hazards = [
-          { x: 250, y: 470, width: 95, height: 10, damage: 10, color: "#ff4d6d" },
-          { x: 615, y: 470, width: 95, height: 10, damage: 10, color: "#ff4d6d" }
+          { x: 250, y: 468, width: 95, height: 12, damage: 12, color: "#ff4d6d", phaseOffset: 0, state: "dormant" },
+          { x: 615, y: 468, width: 95, height: 12, damage: 12, color: "#ff4d6d", phaseOffset: 2.25, state: "dormant" }
         ];
       } else {
         this.platforms = [
@@ -95,6 +95,18 @@
         }
         if (mote.x < 0) mote.x += this.width;
         if (mote.x > this.width) mote.x -= this.width;
+      }
+
+      const cycle = 4.5;
+      for (const h of this.hazards) {
+        const t = (this.time + h.phaseOffset) % cycle;
+        if (t < 1.5) {
+          h.state = "dormant";
+        } else if (t < 2.7) {
+          h.state = "warning";
+        } else {
+          h.state = "active";
+        }
       }
     }
 
@@ -250,13 +262,29 @@
 
     _renderHazards(ctx) {
       for (const h of this.hazards) {
-        const pulse = 0.65 + 0.35 * Math.sin(this.time * 6 + h.x);
         ctx.save();
-        ctx.globalAlpha = pulse;
-        ctx.shadowColor = h.color;
-        ctx.shadowBlur = 12;
-        ctx.fillStyle = h.color;
-        ctx.fillRect(h.x, h.y, h.width, h.height);
+        if (h.state === "dormant") {
+          ctx.strokeStyle = "rgba(255, 77, 109, 0.3)";
+          ctx.lineWidth = 1;
+          ctx.strokeRect(h.x, h.y + 4, h.width, 6);
+        } else if (h.state === "warning") {
+          const blink = 0.4 + 0.6 * Math.abs(Math.sin(this.time * 14));
+          ctx.globalAlpha = blink;
+          ctx.strokeStyle = "#f7d046";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(h.x, h.y, h.width, h.height);
+          ctx.fillStyle = "rgba(247, 208, 70, 0.25)";
+          ctx.fillRect(h.x, h.y, h.width, h.height);
+        } else {
+          const pulse = 0.75 + 0.25 * Math.sin(this.time * 16 + h.x);
+          ctx.globalAlpha = pulse;
+          ctx.shadowColor = h.color;
+          ctx.shadowBlur = 14;
+          ctx.fillStyle = h.color;
+          ctx.fillRect(h.x, h.y - 10, h.width, h.height + 10);
+          ctx.fillStyle = "#fff3b0";
+          ctx.fillRect(h.x + 6, h.y - 4, h.width - 12, 4);
+        }
         ctx.restore();
       }
     }
