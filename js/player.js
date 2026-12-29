@@ -64,6 +64,7 @@
         this.element = element;
         EK.state.activeElement = element;
         this.switchFlashTimer = 0.3;
+        if (EK.Audio) EK.Audio.playSwitch();
       }
     }
 
@@ -76,6 +77,7 @@
       if (EK.game && EK.game.combat) {
         EK.game.combat.onPlayerAttack(this);
       }
+      if (EK.Audio) EK.Audio.playAttack(this.element);
       return true;
     }
 

@@ -86,6 +86,7 @@
     }
 
     spawnDamagePopup(x, y, amount, multiplier, color) {
+      if (EK.Audio) EK.Audio.playHit(multiplier > 1);
       let text = `${amount}`;
       let popColor = color;
       if (multiplier > 1) {

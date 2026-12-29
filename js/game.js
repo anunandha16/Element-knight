@@ -78,6 +78,7 @@
     startPlaying() {
       EK.state.screen = SCREENS.PLAYING;
       this._showOnlyPanel(null);
+      if (EK.Audio) EK.Audio.startMusic();
     }
 
     togglePause() {
@@ -155,6 +156,10 @@
           this.startPlaying();
         }
         return;
+      }
+
+      if (this.input.wasKeyPressed("KeyM") && EK.Audio) {
+        EK.Audio.toggleMute();
       }
 
       if (this.input.wasKeyPressed("KeyP") || this.input.wasKeyPressed("Escape")) {
