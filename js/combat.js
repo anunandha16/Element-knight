@@ -15,7 +15,30 @@
       this.projectiles = [];
       this.damagePopups = [];
       this.hitBursts = [];
+      this.particles = [];
+      this.maxParticles = 120;
+      this.shakeTimer = 0;
       this.currentSwingId = 0;
+    }
+
+    spawnParticles(x, y, color, count = 8, speed = 130) {
+      for (let i = 0; i < count; i++) {
+        if (this.particles.length >= this.maxParticles) {
+          this.particles.shift();
+        }
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+        const mag = speed * (0.5 + Math.random() * 0.7);
+        this.particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * mag,
+          vy: Math.sin(angle) * mag - 25,
+          size: 2 + Math.random() * 2.5,
+          color,
+          life: 0.35 + Math.random() * 0.25,
+          maxLife: 0.6
+        });
+      }
     }
 
     getMultiplier(attackElement, targetElement) {
@@ -58,6 +81,8 @@
         life: player.element === ELEMENTS.FIRE ? 0.35 : 0.65,
         damage: Math.round((weapon ? weapon.damage : 20) * 0.75)
       });
+
+      this.spawnParticles(startX + (dir === 1 ? 4 : 14), startY + 5, weapon ? weapon.color : "#ff6b35", 6, 90);
     }
 
     spawnDamagePopup(x, y, amount, multiplier, color) {
@@ -67,9 +92,14 @@
         text = `${amount} EFFECTIVE!`;
         popColor = "#fff3b0";
         this.hitBursts.push({ x, y: y + 16, radius: 8, maxRadius: 38, color, life: 0.28, maxLife: 0.28 });
+        this.spawnParticles(x, y + 16, color, 14, 170);
+        this.shakeTimer = 0.14;
       } else if (multiplier < 1) {
         text = `${amount} RESIST`;
         popColor = "#9aa6c2";
+        this.spawnParticles(x, y + 16, "#9aa6c2", 5, 80);
+      } else {
+        this.spawnParticles(x, y + 16, color, 8, 120);
       }
 
       this.damagePopups.push({
@@ -144,6 +174,21 @@
         }
       }
 
+      if (this.shakeTimer > 0) {
+        this.shakeTimer = Math.max(0, this.shakeTimer - dt);
+      }
+
+      for (let i = this.particles.length - 1; i >= 0; i--) {
+        const pt = this.particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vy += 180 * dt;
+        pt.life -= dt;
+        if (pt.life <= 0) {
+          this.particles.splice(i, 1);
+        }
+      }
+
       for (let i = this.hitBursts.length - 1; i >= 0; i--) {
         const b = this.hitBursts[i];
         b.life -= dt;
@@ -155,6 +200,15 @@
 
     render(ctx) {
       ctx.save();
+      for (const pt of this.particles) {
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
       for (const b of this.hitBursts) {
         const progress = 1 - b.life / b.maxLife;
         ctx.globalAlpha = (1 - progress) * 0.85;
@@ -188,6 +242,8 @@
       this.projectiles.length = 0;
       this.damagePopups.length = 0;
       this.hitBursts.length = 0;
+      this.particles.length = 0;
+      this.shakeTimer = 0;
     }
   }
 
